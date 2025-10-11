@@ -1,0 +1,3 @@
+net add bond bond1 bond slaves swp1,swp2               # Configuration aggrégat BOND1
+net add bond bond1 bridge access 60                    # Configuration aggrégat BOND1 en access vlan 60
+net add interface swp3 bridge access 60                # Configuration ports swp3 en access vlan 60
