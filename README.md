@@ -2,7 +2,7 @@ In this lab, we have two server: Server3 (00:50:79:66:68:02) and server 45 (00:5
 
 Server3 (00:50:79:66:68:02) are conencted directly on LEAF103.
 
-Server 45 (00:50:79:66:68:03) are connected to access switch that have an LACP and MLAG configuration with LEAF104 and LEAF105.
+Server 45 (00:50:79:66:68:03) are connected to access switch that have an LACP with LEAF104 and LEAF105 (MLAG configuration)
 
 Broadcast domain vlan 60 are mapped to L2vni VNI600.
 
