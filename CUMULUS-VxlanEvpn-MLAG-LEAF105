@@ -1,0 +1,65 @@
+Underlay controle plane - OSPF - LEAF105
+
+net add loopback lo ip address 10.0.0.105/32                                   # Création loopback 10.0.0.105/32
+net add interface swp1 ip address 10.0.0.105/32                                # IP unnumbered sur port swp1
+net add interface swp2 ip address 10.0.0.105/32                                # IP unnumbered sur port swp2
+
+net add ospf router-id 10.0.0.105                                              # OSPF router-id 
+
+net add interface swp1 ospf area 0                                             # Activation OSPF sur le port swp1
+net add interface swp1 ospf network point-to-point                             # OSPF network point-to-point
+net add interface swp2 ospf area 0                                             # Activation OSPF sur le port swp2
+net add interface swp2 ospf network point-to-point                             # OSPF network point-to-point
+
+net add loopback lo ospf area 0                                                # Activation OSPF sur loopback 0
+
+Overlay control plane - BGP EVPN - LEAF105
+
+net add loopback lo ip address 172.16.0.105/32                                 # Création loopback 172.16.0.105/32
+
+net add bgp autonomous-system 65000                                            # BGP ASN 65000
+net add bgp router-id 172.16.0.105                                             # BGP router-id
+
+net add bgp neighbor 172.16.0.11 remote-as internal                            # Session BGP vers SPINE11
+net add bgp neighbor 172.16.0.12 remote-as internal                            # Session BGP vers SPINE12
+
+net add bgp neighbor 172.16.0.11 update-source 172.16.0.105                    #  Source-IP pour la session BGP
+net add bgp neighbor 172.16.0.12 update-source 172.16.0.105                    #  Source-IP pour la session BGP
+
+net add bgp evpn neighbor 172.16.0.11 activate                                 # Activation SAFI EVPN
+net add bgp evpn neighbor 172.16.0.12 activate                                 # Activation SAFI EVPN
+
+net add bgp evpn advertise-all-vni                                             # Annonce les routes EVPN et les VNIs
+
+Overlay Data plane - VXLAN - LEAF105
+
+net add loopback lo ip address 192.168.0.105/32                                # Création loopback 192.168.0.105/32
+net add loopback lo vxlan local-tunnelip 192.168.0.105                         # Configuration IP source du tunnel Vxlan (VTEP)
+net add vxlan vni600 vxlan id 600                                              # Création l2vni
+net add vxlan vni600 bridge access 60                                          # Mappage du l2vni vni600 au vlan 60
+
+Aggragation LACP
+
+net add bond PEERLINK bond slaves swp3,swp4                                     # Création aggrégation de port swp3, swp4
+net add bridge bridge ports PEERLINK                                            # Ajout le aggrégat sur le bridge
+
+Peerlink configuration
+
+net add interface PEERLINK.4094 ip address 169.254.1.2/30                       # Création sous-interface de niveau 3 et son @IP
+net add interface PEERLINK.4094 clag peer-ip 169.254.1.1	                    # Peer-IP du voisin MLAG
+net add interface PEERLINK.4094 clag priority 8192                              # Priorité MLAG
+net add interface PEERLINK.4094 clag sys-mac 44:38:39:be:ef:aa                  # @mac du MLAG
+net add interface PEERLINK.4094 clag backup-ip 10.0.0.104                       # Backup-ip 
+net add loopback lo clag vxlan-anycast-ip 45.45.45.45                           # Anycas-IP to have one VTEP IP on Vxlan fabric
+
+Aggregation LACP vers switch access
+
+net add bond BOND1 bond slaves swp5                                             # Création aggrégat BOND1
+net add bond BOND1 clag id 1                                                    # Clag-id 1
+net add bond BOND1 bridge access 60                                             # Ajout du vlan 60 sur le bridge
+net add bridge bridge ports BOND1                                               # Ajout le aggrégat sur le bridge
+
+Configuration SVI 60
+
+net add vlan 60 ip address 192.168.60.253/24                                    # SVI 60 ip 192.168.60.253/24
+net add vlan 60 ip address-virtual 00:00:5e:00:01:01 192.168.60.254/24          # VIP 192.168.60.254 et son @mac virtuel
